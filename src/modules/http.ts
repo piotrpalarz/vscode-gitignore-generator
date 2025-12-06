@@ -1,14 +1,18 @@
-import * as http from "https";
-import { parse as parseUrl } from "url";
+import * as http from "http";
+import * as https from "https";
 
 export function httpGet(url: string) {
-    const { protocol, hostname, path } = parseUrl(url);
 
     return new Promise((resolve, reject) => {
         let data = "";
+        let client: any = http;
 
-        http
-            .get({ protocol, hostname, path }, res => {
+        if (url.startsWith("https")) {
+            client = https;
+        }
+
+        client
+            .get(url, res => {
                 res.on("data", chunk => (data += chunk));
                 res.on("end", () => resolve(data));
                 res.on("close", () => reject());
