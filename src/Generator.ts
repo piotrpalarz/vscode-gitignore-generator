@@ -1,6 +1,9 @@
 import * as path from "path";
 import { window, workspace } from "vscode";
-import { API_URL, ALTERNATIVE_API_URL, FILE_NAME, MESSAGES } from "./modules/config";
+import { FILE_NAME, MESSAGES } from "./modules/config";
+import { fileExists, hasFolder, writeFile } from "./modules/filesystem";
+import { generateFile, getList, hitAntiDdos } from "./modules/helpers";
+import { getData } from "./modules/http";
 import {
     getFolderOption,
     getItemsOption,
@@ -8,9 +11,6 @@ import {
     openFile,
     openUntitledFile,
 } from "./modules/ui";
-import { fileExists, hasFolder, writeFile } from "./modules/filesystem";
-import { getData } from "./modules/http";
-import { generateFile, getList, hitAntiDdos } from "./modules/helpers";
 
 export default class Generator {
     private folders = workspace.workspaceFolders;
@@ -77,11 +77,13 @@ export default class Generator {
     }
 
     private async generate() {
+        const API_URL = workspace.getConfiguration("gitignore").get("apiUrl");
+        const ALTERNATIVE_API_URL = workspace.getConfiguration("gitignore").get("altApiUrl");
         const message = window.setStatusBarMessage(MESSAGES.generating);
 
         let data = await getData(`${API_URL}/${this.selected.join(",")}`);
 
-        if(hitAntiDdos(data)) {
+        if (hitAntiDdos(data)) {
             data = await getData(`${ALTERNATIVE_API_URL}/${this.selected.join(",")}`);
         }
 

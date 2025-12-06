@@ -33,6 +33,22 @@
     "activationEvents": [],
     "main": "./out/extension",
     "contributes": {
+        "configuration": [
+            {
+                "properties": {
+                    "gitignore.apiUrl": {
+                        "type": "string",
+                        "description": "Gitignore server API URL",
+                        "default": "https://www.toptal.com/developers/gitignore/api"
+                    },
+                    "gitignore.altApiUrl": {
+                        "type": "string",
+                        "description": "Alternative Gitignore server API URL",
+                        "default": "https://gitignore.palarz.pl"
+                    }
+                }
+            }
+        ],
         "commands": [
             {
                 "command": "extension.gitignoreGenerate",
